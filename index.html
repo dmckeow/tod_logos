@@ -161,9 +161,6 @@
         <button type="button" class="pill-btn" onclick="selectOption('readability', 5, this)">5<span class="readability-sub">Effortless</span></button>
       </div>
 
-      <label for="notesInput">Notes (optional)</label>
-      <input type="text" id="notesInput" placeholder="e.g. Please forgive my illiterateness" />
-
       <div class="actions">
         <button type="button" id="skipBtn" class="skip-btn" onclick="skipLogo()">Skip</button>
         <button type="button" id="submitBtn" class="submit-btn" onclick="submitRating()">Submit & Next</button>
@@ -203,7 +200,6 @@
     let reviewer = "";
     let queue = [];
     let currentIndex = 0;
-    let startTime = 0;
     let formState = { confidence: null, readability: null };
 
     const completed = new Set(JSON.parse(localStorage.getItem("completed_logos") || "[]"));
@@ -323,12 +319,10 @@
       }
 
       document.getElementById("answerInput").value = "";
-      document.getElementById("notesInput").value = "";
       formState = { confidence: null, readability: null };
       document.querySelectorAll(".pill-btn").forEach(b => b.classList.remove("active"));
       document.getElementById("answerInput").focus();
 
-      startTime = Date.now();
     }
 
     function nextLogo() {
@@ -337,10 +331,15 @@
     }
 
     function getMetalRank(pct) {
-      if (pct >= 80) return "There is no font your gaze cannot pierce";
-      if (pct >= 60) return "You see what lies between the scrawls";
-      if (pct >= 40) return "The long path still stretches before you";
-      if (pct >= 20) return "Poser";
+      if (pct >= 90) return "There is no font your gaze cannot pierce";
+      if (pct >= 80) return "Now you see what lies between the scrawls";
+      if (pct >= 70) return "From chaos you discern meaning";
+      if (pct >= 60) return "You are attracting the gaze of interpretation gods";
+      if (pct >= 50) return "Teetering upon the precipice of truth";
+      if (pct >= 40) return "Stop guessing. Read what lies BETWEEN the scrawls";
+      if (pct >= 30) return "Try blinking less";
+      if (pct >= 20) return "What do these scribbles say!";
+      if (pct >= 10) return "Poser";
       return "Can you even read normal stuff?";
     }
 
@@ -378,15 +377,12 @@
       skipBtn.textContent = "Skipping...";
 
       const currentImage = queue[currentIndex];
-      const notes = document.getElementById("notesInput").value.trim();
       const payload = {
         reviewer,
         image: currentImage,
         answer: "SKIPPED",
         confidence: "SKIPPED",
-        readability: "SKIPPED",
-        notes: notes || "SKIPPED",
-        time_taken_sec: Math.round((Date.now() - startTime) / 1000)
+        readability: "SKIPPED"
       };
 
       try {
@@ -415,7 +411,6 @@
 
     async function submitRating() {
       const answer = document.getElementById("answerInput").value.trim();
-      const notes = document.getElementById("notesInput").value.trim();
 
       // If they entered an answer, require Confidence and Readability
       if (answer && (!formState.confidence || !formState.readability)) {
@@ -437,9 +432,7 @@
         image: currentImage,
         answer: finalAnswer,
         confidence: finalConfidence,
-        readability: finalReadability,
-        notes: notes || "",
-        time_taken_sec: Math.round((Date.now() - startTime) / 1000)
+        readability: finalReadability
       };
 
       try {
