@@ -95,6 +95,26 @@
       padding: 12px; margin: 14px 0 18px 0; font-size: 0.88rem; color: var(--muted);
       line-height: 1.5;
     }
+    #genreInput {
+        width: 100%;
+        padding: 11px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        background: #141414;
+        color: var(--text);
+        font-size: 0.95rem;
+        margin-bottom: 16px;
+        cursor: pointer;
+      }
+
+      #genreInput:focus {
+        outline: none;
+        border-color: var(--accent);
+      }
+
+      #genrePreview {
+        transition: 0.2s;
+      }
 
   </style>
 </head>
@@ -156,6 +176,24 @@
         <button type="button" class="pill-btn" onclick="selectOption('readability', 4, this)">4<span class="readability-sub">Fairly clear</span></button>
         <button type="button" class="pill-btn" onclick="selectOption('readability', 5, this)">5<span class="readability-sub">Effortless</span></button>
       </div>
+      <label for="genreInput">Genre (Optional)</label>
+        <div class="hint">
+          What metal genre do you think it is?
+        </div>
+
+        <select id="genreInput">
+          <option value="">Not sure / Skip genre</option>
+        </select>
+
+        <div id="genrePreview" style="
+          display:none;
+          margin-top:8px;
+          padding:8px 12px;
+          border-radius:6px;
+          font-size:0.85rem;
+          font-weight:700;
+          text-align:center;
+        "></div>
 
       <div class="actions">
         <button type="button" id="skipBtn" class="skip-btn" onclick="skipLogo()">Skip</button>
@@ -192,6 +230,60 @@
       LOGO_FOLDER: "logos/",
       IMAGES: []
     };
+    const GENRES = {
+      "black": "#000000",
+      "death": "#A10300",
+      "doom-stoner-sludge": "#02AD24",
+      "electronic-industrial": "#858567",
+      "experimental-avant-garde": "#DD00FF",
+      "folk-viking-pagan": "#005300",
+      "gothic": "#783FC1",
+      "grindcore": "#766C95",
+      "groove": "#1F9698",
+      "heavy": "#8F7C00",
+      "metalcore-deathcore": "#009FFF",
+      "power": "#FFD300",
+      "progressive": "#00FFBE",
+      "speed": "#FF0000",
+      "symphonic": "#FFACFD",
+      "thrash": "#FE8F42"
+    };
+
+    const genreInput = document.getElementById("genreInput");
+    const genrePreview = document.getElementById("genrePreview");
+
+    // Populate dropdown
+    Object.entries(GENRES).forEach(([name, color]) => {
+      const option = document.createElement("option");
+      option.value = name;
+      option.textContent = name
+        .split("-")
+        .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+        .join("-");
+
+      genreInput.appendChild(option);
+    });
+
+    // Show selected genre and its color
+    genreInput.addEventListener("change", function() {
+      const genre = this.value;
+
+      if (!genre) {
+        genrePreview.style.display = "none";
+        return;
+      }
+
+      const color = GENRES[genre];
+
+      genrePreview.style.display = "block";
+      genrePreview.textContent = genre.toUpperCase();
+      genrePreview.style.backgroundColor = color;
+      genrePreview.style.color =
+        ["#FFD300", "#00FFBE", "#FFACFD", "#FE8F42",
+        "#02AD24", "#c4c4c4"].includes(color)
+          ? "#000"
+          : "#fff";
+    });
 
     let reviewer = "";
     let queue = [];
@@ -316,6 +408,8 @@
 
       document.getElementById("answerInput").value = "";
       formState = { confidence: null, readability: null };
+      genreInput.value = "";
+      genrePreview.style.display = "none";
       document.querySelectorAll(".pill-btn").forEach(b => b.classList.remove("active"));
       document.getElementById("answerInput").focus();
 
@@ -378,7 +472,8 @@
         image: currentImage,
         answer: "SKIPPED",
         confidence: "SKIPPED",
-        readability: "SKIPPED"
+        readability: "SKIPPED",
+        genre: "SKIPPED"
       };
 
       try {
@@ -428,7 +523,8 @@
         image: currentImage,
         answer: finalAnswer,
         confidence: finalConfidence,
-        readability: finalReadability
+        readability: finalReadability,
+        genre: genreInput.value || "UNSPECIFIED"
       };
 
       try {
